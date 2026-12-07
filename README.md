@@ -1,19 +1,22 @@
-# FreeCell
+# FreeCell Solitaire
 
-A FreeCell card game that installs on a phone's home screen and plays offline.
+Classic FreeCell for your phone. It installs to your home screen like an app, opens full screen, and plays offline.
 
-## Put it online (GitHub Pages)
-1. Create a new public repository on GitHub, e.g. `freecell`.
-2. Add file → Upload files, and upload all the files in this folder (there are no subfolders).
-3. Settings → Pages → Source: "Deploy from a branch", branch `main`, folder `/ (root)` → Save.
-4. After a minute the game is at `https://<your-username>.github.io/freecell/`.
+**Play it here:** https://woodland-animals.github.io/FreeCell-Solitaire/
 
-## Install on Android
-Open that address in Chrome (with a signal), tap ⋮ → **Install app** (or **Add to Home screen**).
-After the first open it works with no connection.
+## Install on your phone
 
-## Updating
-Upload a new `index.html`. The phone picks it up next time the game is opened with a signal.
-If you change `sw.js`, also bump `CACHE = 'freecell-v1'` to `v2` etc.
+### Android (Chrome)
+1. Open the link above in Chrome.
+2. Tap **⋮** (top right), then **Install app**. If you don't see that, tap **Add to Home screen**.
+3. Tap **Install**. The Queen of Hearts icon appears on your home screen.
 
-Court cards: SVG-cards by David Bellot and Huub de Beer, LGPL-2.1.
+### iPhone (Safari)
+1. Open the link above in Safari.
+2. Tap the **Share** button, then **Add to Home Screen**.
+3. Tap **Add**.
+
+Open the game once while you're online. After that it works with no internet connection at all.
+
+## How to play
+- Tap **Deal
