@@ -556,6 +556,7 @@ function finishDeal(){
   phase='play';busy=false;
   rememberPos();
   ui();
+  saveGame();
 }
 
 function startDeal(){
@@ -589,6 +590,7 @@ function startDeal(){
 function newGame(n){
   const onTable=phase==='play';
   prepare(n);
+  saveGame();
   if(onTable&&canAnimate){
     busy=true;ui();
     showPack(true,false);
@@ -622,12 +624,14 @@ function doMove(src,dst,tap){
 function afterMove(){
   rememberPos();
   ui();
+  saveGame();
   if(S.found.every(n=>n===13)){finishWin();return;}
   if(!autoAvailable()&&allMoves().length===0)showStuck();
 }
 
 function finishWin(){
   won=true;tEnd=Date.now();
+  saveGame();
   ui();
   celebrate();
   setTimeout(()=>{
@@ -646,6 +650,7 @@ function undo(){
   clearHint();hideStuck();
   layout();
   ui();
+  saveGame();
 }
 
 function runAuto(){
@@ -916,10 +921,55 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){sheet.hidden=true;o
 if(window.ResizeObserver)new ResizeObserver(()=>relayout()).observe(board);
 else window.addEventListener('resize',relayout);
 
+/* ---------- keep the game when the phone closes the app ---------- */
+const SAVE_KEY='fc-game';
+function saveGame(){
+  try{
+    if(won){localStorage.removeItem(SAVE_KEY);return;}
+    localStorage.setItem(SAVE_KEY,JSON.stringify({
+      v:1,deal,phase:phase==='ready'?'ready':'play',S,history,seen:[...seen],
+      started:t0!==null,elapsed:t0===null?0:Date.now()-t0
+    }));
+  }catch(_){}
+}
+function loadGame(){
+  let d;
+  try{d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(_){return false;}
+  if(!d||d.v!==1||!(d.deal>=1&&d.deal<=1000000))return false;
+  const g=d.S;
+  const ok=g&&Array.isArray(g.cols)&&g.cols.length===8&&Array.isArray(g.free)&&g.free.length===4&&Array.isArray(g.found)&&g.found.length===4&&
+    g.cols.flat().length+g.free.filter(x=>x!==null).length+g.found.reduce((a,b)=>a+b,0)===52;
+  if(d.phase==='ready'||!ok){prepare(d.deal);showPack(false,true);ui();return true;}
+  prepare(d.deal);
+  showPack(false,false);
+  S={cols:g.cols,free:g.free,found:g.found,moves:g.moves|0};
+  history=Array.isArray(d.history)?d.history:[];
+  seen=new Set(Array.isArray(d.seen)?d.seen:[]);
+  t0=d.started?Date.now()-(d.elapsed|0):null;
+  board.classList.add('noanim');
+  cardEls.forEach(el=>el.classList.remove('down'));
+  phase='play';busy=false;
+  layout();
+  requestAnimationFrame(()=>board.classList.remove('noanim'));
+  rememberPos();
+  ui();
+  if(!autoAvailable()&&allMoves().length===0)showStuck();
+  return true;
+}
+/* pause the clock while the app is in the background */
+let hiddenAt=null;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();saveGame();}
+  else if(hiddenAt!==null){if(t0!==null&&tEnd===null)t0+=Date.now()-hiddenAt;hiddenAt=null;}
+});
+window.addEventListener('pagehide',saveGame);
+
 requestAnimationFrame(()=>{
+  if(loadGame())return;
   prepare(randomDeal());
   showPack(false,true);
   ui();
+  saveGame();
 });
 })();
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
