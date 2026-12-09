@@ -1,7 +1,7 @@
 /* FreeCell offline helper.
    The game itself: fetched fresh when online (so updates arrive), served from the phone when offline.
    Fonts: saved on the phone the first time and reused from then on. */
-const CACHE = 'freecell-v4';
+const CACHE = 'freecell-v7';
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Abril+Fatface&family=Alfa+Slab+One&family=Playfair+Display:wght@900&display=swap';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './maskable-512.png', './apple-touch-icon.png'];
 
